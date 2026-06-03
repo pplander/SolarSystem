@@ -1,6 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { spawnAsteroidImpact, updateAsteroidImpacts } from './asteroid-impact';
 
 // ===== 场景初始化 =====
 const scene = new THREE.Scene();
@@ -466,6 +467,81 @@ celestialData.forEach((data) => {
   });
 });
 
+// ===== 小行星带 (Main Asteroid Belt) =====
+// 真实位置: 火星与木星之间, 2.2 - 3.2 AU
+// 场景距离: 火星297, 木星506 → 小行星带 340-430
+{
+  const ASTEROID_COUNT = 3000;
+  const BELT_INNER = 340;   // 对应 ~2.2 AU
+  const BELT_OUTER = 430;   // 对应 ~3.2 AU
+  const BELT_HEIGHT = 15;   // 带厚度(垂直方向散布)
+
+  const asteroidPositions = new Float32Array(ASTEROID_COUNT * 3);
+  const asteroidSizes = new Float32Array(ASTEROID_COUNT);
+
+  for (let i = 0; i < ASTEROID_COUNT; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    // 距离分布: 使用柯克伍德空隙模拟 (在2.5AU和2.82AU处密度较低)
+    let radius = BELT_INNER + Math.random() * (BELT_OUTER - BELT_INNER);
+    // 模拟柯克伍德空隙: 在特定位置降低密度
+    const normalizedR = (radius - BELT_INNER) / (BELT_OUTER - BELT_INNER);
+    const kirkwoodGap1 = 0.33; // ~2.5 AU (3:1共振)
+    const kirkwoodGap2 = 0.69; // ~2.82 AU (5:2共振)
+    if (Math.abs(normalizedR - kirkwoodGap1) < 0.04 && Math.random() < 0.7) {
+      radius += (Math.random() - 0.5) * 20;
+    }
+    if (Math.abs(normalizedR - kirkwoodGap2) < 0.03 && Math.random() < 0.6) {
+      radius += (Math.random() - 0.5) * 15;
+    }
+
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    // 高度呈高斯分布
+    const y = (Math.random() + Math.random() + Math.random() - 1.5) * BELT_HEIGHT;
+
+    asteroidPositions[i * 3] = x;
+    asteroidPositions[i * 3 + 1] = y;
+    asteroidPositions[i * 3 + 2] = z;
+    // 小行星大小随机 (大部分很小, 少量较大)
+    asteroidSizes[i] = 0.5 + Math.random() * Math.random() * 2.5;
+  }
+
+  const asteroidGeometry = new THREE.BufferGeometry();
+  asteroidGeometry.setAttribute('position', new THREE.BufferAttribute(asteroidPositions, 3));
+  asteroidGeometry.setAttribute('size', new THREE.BufferAttribute(asteroidSizes, 1));
+
+  const asteroidMaterial = new THREE.PointsMaterial({
+    color: 0x887766,
+    size: 1.5,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.7,
+  });
+
+  const asteroidBelt = new THREE.Points(asteroidGeometry, asteroidMaterial);
+  scene.add(asteroidBelt);
+
+  // 小行星带缓慢整体旋转 (模拟公转, 周期约4-5年, 比火星慢比木星快)
+  const asteroidBeltSpeed = BASE_ORBIT_SPEED * (365.26 / 1680); // ~4.6年周期
+
+  // 将旋转逻辑保存以在动画循环中使用
+  (window as any)._asteroidBelt = asteroidBelt;
+  (window as any)._asteroidBeltSpeed = asteroidBeltSpeed;
+}
+
+// ===== 小行星撞击地球特效系统 =====
+
+const EARTH_INDEX = 2;
+
+// 绑定UI按钮
+const btnMeteor = document.getElementById('btn-meteor');
+if (btnMeteor) {
+  btnMeteor.addEventListener('click', () => {
+    const earthMesh = bodies[EARTH_INDEX].mesh;
+    spawnAsteroidImpact(earthMesh, ambientLight);
+  });
+}
+
 // ===== 双击聚焦天体 =====
 let focusTarget: THREE.Object3D | null = null;
 let isFocusing = false;
@@ -638,6 +714,13 @@ function animate() {
   // 太阳自转 (真实周期25.05天, 视觉加速至约30秒一圈以便观察)
   sunMesh.rotation.y += 0.2 * delta;
 
+  // 小行星带旋转
+  const asteroidBelt = (window as any)._asteroidBelt as THREE.Points;
+  const asteroidBeltSpeed = (window as any)._asteroidBeltSpeed as number;
+  if (asteroidBelt) {
+    asteroidBelt.rotation.y += asteroidBeltSpeed * delta;
+  }
+
   // 更新行星位置
   bodies.forEach((body, i) => {
     body.angle += body.orbitSpeed * delta;
@@ -670,6 +753,9 @@ function animate() {
     camera.position.lerp(desiredCamPos, 0.03);
     controls.target.lerp(targetWorldPos, 0.03);
   }
+
+  // 小行星撞击特效更新
+  updateAsteroidImpacts(delta);
 
   controls.update();
   updateLabels();

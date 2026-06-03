@@ -254,3 +254,28 @@ input[type="range"]::-moz-range-thumb {
   z-index: 20;
   line-height: 1.6;
 }
+
+/* ===== 流星发射按钮 ===== */
+.action-btn {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ff6600 0%, #ff3300 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(255, 100, 0, 0.3);
+  letter-spacing: 1px;
+}
+.action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(255, 100, 0, 0.5);
+  background: linear-gradient(135deg, #ff7700 0%, #ff4400 100%);
+}
+.action-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(255, 100, 0, 0.3);
+}
