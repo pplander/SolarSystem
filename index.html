@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>太阳系模拟 - Solar System Simulation</title>
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- 控制面板 -->
+    <div id="control-panel">
+      <div class="panel-title">控制面板</div>
+
+      <div class="control-group">
+        <label class="toggle-label">
+          <span>标签显示</span>
+          <div class="toggle-switch">
+            <input type="checkbox" id="toggle-labels" checked />
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label class="toggle-label">
+          <span>语言 Language</span>
+          <div class="lang-switch">
+            <button id="lang-zh" class="lang-btn active">中文</button>
+            <button id="lang-en" class="lang-btn">EN</button>
+            <button id="lang-both" class="lang-btn">双语</button>
+          </div>
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label class="slider-label">
+          <span>模拟速度</span>
+          <span id="speed-value" class="speed-val">1.0×</span>
+        </label>
+        <div class="slider-container">
+          <input type="range" id="speed-slider" min="0" max="200" value="50" step="1" />
+          <div class="slider-marks">
+            <span>0×</span>
+            <span>1×</span>
+            <span>2×</span>
+            <span>5×</span>
+            <span>20×</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="info-panel">
+      <div>鼠标拖拽：旋转视角 | 滚轮：缩放</div>
+      <div>双击天体：聚焦查看 | ESC：退出聚焦</div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
