@@ -1,7 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { spawnAsteroidImpact, updateAsteroidImpacts } from './asteroid-impact';
+import { spawnAsteroidImpact, updateAsteroidImpacts, getCameraShakeOffset } from './asteroid-impact';
 
 // ===== 场景初始化 =====
 const scene = new THREE.Scene();
@@ -756,6 +756,12 @@ function animate() {
 
   // 小行星撞击特效更新
   updateAsteroidImpacts(delta);
+
+  // 相机震动效果
+  const shakeOffset = getCameraShakeOffset(delta);
+  if (shakeOffset.lengthSq() > 0) {
+    camera.position.add(shakeOffset);
+  }
 
   controls.update();
   updateLabels();
